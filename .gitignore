@@ -6,3 +6,4 @@ __pycache__/
 *.onnx
 *.sec
 .venv/
+Task1*/Task-1-data/models/
