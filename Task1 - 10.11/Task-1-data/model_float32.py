@@ -95,10 +95,13 @@ if __name__ == "__main__":
         highestAcc = torch.tensor(0)
         loss_list = []
         accuracy_list = []
+        train_acc_list = []
 
         for epoch in range(args.epochs):
             model.train()
             error.train()
+            train_correct = 0
+            train_total = 0
             for images, labels in train_loader:
                 # Transfering images and labels to GPU if available
                 images, labels = images.to(device), labels.to(device)
@@ -108,6 +111,10 @@ if __name__ == "__main__":
                 loss = error(prediction, labels)
                 # Initializing a gradient as 0 so there is no mixing of gradient among the batches
                 optimizer.zero_grad()
+
+                train_correct += (prediction.argmax(1) == labels).sum().item()
+                train_total += labels.size(0)
+                
                 #Propagating the error backward
                 loss.backward()
                 # Optimizing the parameters
@@ -118,6 +125,7 @@ if __name__ == "__main__":
             if epoch % 40 == 0:
                 optimizer.param_groups[0]['lr'] *= 0.5
             
+            train_acc_list.append(train_correct * 100 / train_total)
             # Testing the model
             total   = 0
             correct = 0
