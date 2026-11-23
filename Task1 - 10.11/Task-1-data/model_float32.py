@@ -1,0 +1,181 @@
+import torch
+from torch.nn import Module
+import torch.nn.functional as F
+import torch.nn as nn
+import torchvision.transforms as transforms
+import argparse
+import numpy as np
+import brevitas.export as bo
+
+class KWS_Float(Module):
+    def __init__(self):
+
+        super(KWS_Float, self).__init__()
+        
+        # TODO: Your model definition here:
+        self.bn0 = torch.nn.BatchNorm1d(490)
+        self.fc0 = torch.nn.Linear(490,128)
+        self.relu = torch.nn.ReLU()
+        self.fc1 = torch.nn.Linear(128, 11)
+    
+    
+    def forward(self,x):
+        # TODO: Your forward pass here
+        x = x.view(x.shape[0], -1)
+        x = self.bn0(x)
+        x = self.relu(self.fc0(x))
+        x = self.fc1(x)
+        return x
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Quantized model for keyword spotting")
+    parser.add_argument("filename", type=str, nargs='?', help="Output file name")
+    parser.add_argument("--epochs", type=int, nargs='?',default=100, help="Number of epochs")
+    parser.add_argument("--gpu", type=str, nargs='?',default=0, help="Index of GPU if available")
+    parser.add_argument("--train", action='store_true', help="Train model")
+    parser.add_argument("--seed", type=str, nargs='?',default=5, help="Random seed")
+    parser.add_argument("--lr", type=float, nargs="?", default=0.02, help="Learning rate")
+    parser.add_argument("--bsize", type=int, nargs='?', default=1000, help="Batchsize")
+
+    args = parser.parse_args()
+    bsize = args.bsize
+    random_seed = args.seed
+    torch.manual_seed(random_seed)
+    torch.cuda.manual_seed(random_seed)
+    torch.cuda.manual_seed_all(random_seed)
+    torch.backends.cudnn.deterministic = True
+    torch.backends.cudnn.benchmark = False
+
+    # Dataset parameter
+    tf_dataset_labels = ['unknown','down', 'go', 'left', 'no', 'off', 'on', 'right', 'stop', 'up', 'yes'] #, 'silence'
+    
+
+    #class for preprocessed KWS data
+    from torchvision import transforms
+    from speechcommands_dataset import SpeechCommandsDataset
+    from sklearn.model_selection import train_test_split
+    import numpy as np
+    from sklearn.utils import class_weight
+    
+    device = torch.device("cuda:"+str(args.gpu) if torch.cuda.is_available() else "cpu")
+    print(device)
+    model = KWS_Float().to(device)
+
+
+    #Load and split training data
+    data        = np.load("data/kws_train_X.npy")
+    labels      = np.load("data/kws_train_Y.npy")
+    X_train, X_val, y_train, y_val = train_test_split(data, labels, test_size = 0.2, random_state=random_seed)
+    train_set   = SpeechCommandsDataset(X_train, y_train, transform=transforms.Compose([transforms.ToTensor()]))
+    val_set     = SpeechCommandsDataset(X_val, y_val, transform=transforms.Compose([transforms.ToTensor()]))
+    
+    #Load test data
+    data        = np.load("data/kws_test_X.npy")
+    labels      = np.load("data/kws_test_Y.npy")
+    test_set    = SpeechCommandsDataset(data, labels, transform=transforms.Compose([transforms.ToTensor()]))
+    
+    
+    # encapsulate data into dataloader form
+    train_loader    = torch.utils.data.DataLoader(dataset=train_set,    batch_size=bsize, shuffle=True)
+    val_loader      = torch.utils.data.DataLoader(dataset=val_set,      batch_size=bsize, shuffle=False)
+    test_loader     = torch.utils.data.DataLoader(dataset=test_set,     batch_size=bsize, shuffle=False)
+    
+    #get class weights
+    class_weights= class_weight.compute_class_weight('balanced',classes=np.unique(y_train), y=y_train)
+    class_weights= torch.tensor(class_weights,dtype=torch.float)
+    
+    # Set your preferred loss function here
+    error = torch.nn.CrossEntropyLoss(weight=class_weights).to(device)
+
+    # Set your preferred optimizer
+    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
+
+
+    if args.train:
+        highestAcc = torch.tensor(0)
+        loss_list = []
+        accuracy_list = []
+
+        for epoch in range(args.epochs):
+            model.train()
+            error.train()
+            for images, labels in train_loader:
+                # Transfering images and labels to GPU if available
+                images, labels = images.to(device), labels.to(device)
+            
+                prediction = model.forward(images)
+
+                loss = error(prediction, labels)
+                # Initializing a gradient as 0 so there is no mixing of gradient among the batches
+                optimizer.zero_grad()
+                #Propagating the error backward
+                loss.backward()
+                # Optimizing the parameters
+                optimizer.step()
+
+            
+            # TODO: Set the learning rate (you can use a scheduler instead)
+            if epoch % 40 == 0:
+                optimizer.param_groups[0]['lr'] *= 0.5
+            
+            # Testing the model
+            total   = 0
+            correct = 0
+            loss    = 0
+
+            model.eval()
+            error.eval()
+            for images, labels in val_loader:
+                images, labels = images.to(device), labels.to(device)
+                    
+                prediction = model.forward(images)
+                
+                loss += error(prediction, labels)
+
+                pred = prediction.data.argmax(1, keepdim=True)
+                correct += pred.eq(labels.data.view_as(pred)).sum()
+            
+                total += images.size(0)
+            
+            loss /= total
+            accuracy = correct * 100 / total
+            loss_list.append(loss.item())
+            accuracy_list.append(accuracy)
+
+            #Save the model with highest accuracy or find some other criteria that works well
+            if accuracy > highestAcc:
+                highestAcc = accuracy
+                torch.save(obj = model.state_dict(), f = "models/"+args.filename+".pt")
+
+            print("Epoch: {}, Loss: {}, Accuracy: {}%".format(epoch, loss.data, accuracy))
+
+        #brevitas onnx export
+        model.load_state_dict(torch.load("models/"+args.filename+".pt", map_location=torch.device('cpu')))
+        input_tensor = torch.randn(1, 1, 1, 490)
+        bo.export_qonnx(model, input_tensor, "models/"+args.filename+'.onnx')
+    else:
+        # Testing the model
+        total   = 0
+        correct = 0
+        loss    = 0
+        loss_list = []
+        accuracy_list = []
+        model.load_state_dict(torch.load("models/"+args.filename+".pt", map_location=device))
+        model.eval()
+        error.eval()
+        for images, labels in test_loader:
+            images, labels = images.to(device), labels.to(device)
+            
+            prediction = model.forward(images)
+            
+            loss += error(prediction, labels)
+
+            pred = prediction.data.argmax(1, keepdim=True)
+            correct += pred.eq(labels.data.view_as(pred)).sum()
+        
+            total += images.size(0)
+
+        loss /= total
+        accuracy = correct * 100 / total
+        accuracy_list.append(accuracy)
+        print("Loss: {}, Accuracy: {}%".format(loss.data, accuracy))

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.npy
+*.zip
+*.pt
+*.onnx
+*.sec
+.venv/
