@@ -158,6 +158,16 @@ if __name__ == "__main__":
 
             print("Epoch: {}, Loss: {}, Accuracy: {}%".format(epoch, loss.data, accuracy))
 
+        plt.figure()
+        plt.plot(train_acc_list, label="Train")
+        plt.plot([a.item() for a in accuracy_list], label = "Validation")
+        plt.xlabel("Epoch")
+        plt.ylabel("Accuracy (%)")
+        plt.legend()
+        plt.savefig("models/" + args.filename + "_acc.png")
+        
+
+
         #brevitas onnx export
         model.load_state_dict(torch.load("models/"+args.filename+".pt", map_location=torch.device('cpu')))
         input_tensor = torch.randn(1, 1, 1, 490)
