@@ -90,7 +90,7 @@ else:
     num_samples = args.samples
 # go through the amount of selected samples of the dataset and measure the time
 for sample in range(num_samples):
-    idict["global_in"] = test_set.data[sample].reshape(ishape).astype("float32")
+    idict["global_in"] = test_set.data[sample].reshape(ishape).astype("float32") / 255
     start = timer()
     odict = execute_onnx(model, idict)
     end = timer()
