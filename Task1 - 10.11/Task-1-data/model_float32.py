@@ -6,6 +6,7 @@ import torchvision.transforms as transforms
 import argparse
 import numpy as np
 import brevitas.export as bo
+import matplotlib.pyplot as plt
 
 class KWS_Float(Module):
     def __init__(self):
@@ -114,7 +115,7 @@ if __name__ == "__main__":
 
                 train_correct += (prediction.argmax(1) == labels).sum().item()
                 train_total += labels.size(0)
-                
+
                 #Propagating the error backward
                 loss.backward()
                 # Optimizing the parameters
