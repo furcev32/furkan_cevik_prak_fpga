@@ -86,7 +86,7 @@ if __name__ == "__main__":
     class_weights= torch.tensor(class_weights,dtype=torch.float)
     
     # Set your preferred loss function here
-    error = torch.nn.CrossEntropyLoss(weight=class_weights).to(device)
+    error = torch.nn.CrossEntropyLoss().to(device)
 
     # Set your preferred optimizer
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
@@ -123,7 +123,7 @@ if __name__ == "__main__":
 
             
             # TODO: Set the learning rate (you can use a scheduler instead)
-            if epoch % 40 == 0:
+            if (epoch + 1) % 5 == 0:
                 optimizer.param_groups[0]['lr'] *= 0.5
             
             train_acc_list.append(train_correct * 100 / train_total)
