@@ -8,6 +8,7 @@ import numpy as np
 from losses import SqrHingeLoss
 import brevitas.export as bo
 import brevitas.quant as bq
+import matplotlib.pyplot as plt
 
 class KWS(Module):
     def __init__(self):
@@ -98,10 +99,13 @@ if __name__ == "__main__":
         highestAcc = torch.tensor(0)
         loss_list = []
         accuracy_list = []
+        train_acc_list = []
 
         for epoch in range(args.epochs):
             model.train()
             error.train()
+            train_correct = 0
+            train_total = 0
             for images, labels in train_loader:
                 # Transfering images and labels to GPU if available
                 images, labels = images.to(device), labels.to(device)
@@ -118,10 +122,14 @@ if __name__ == "__main__":
                 # Clip weights (if necessary)
                 # model.clip_weights(-1,1)
 
+                train_correct += (prediction.argmax(1) == labels).sum().item()
+                train_total += labels.size(0)
             
             # TODO: Set the learning rate (you can use a scheduler instead)
             if epoch % 40 == 0:
                 optimizer.param_groups[0]['lr'] *= 0.5
+
+            train_acc_list.append(train_correct * 100 / train_total)
             
             # Testing the model
             total   = 0
@@ -152,6 +160,14 @@ if __name__ == "__main__":
                 torch.save(obj = model.state_dict(), f = "models/"+args.filename+".pt")
 
             print("Epoch: {}, Loss: {}, Accuracy: {}%".format(epoch, loss.data, accuracy))
+
+        plt.figure()
+        plt.plot(train_acc_list, label="Train")
+        plt.plot([a.item() for a in accuracy_list], label = "Validation")
+        plt.xlabel("Epoch")
+        plt.ylabel("Accuracy (%)")
+        plt.legend()
+        plt.savefig("models/" + args.filename + "_acc.png")
 
         #brevitas onnx export
         model.load_state_dict(torch.load("models/"+args.filename+".pt", map_location=torch.device('cpu')))
