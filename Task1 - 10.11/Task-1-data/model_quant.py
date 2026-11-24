@@ -97,7 +97,7 @@ if __name__ == "__main__":
     test_loader     = torch.utils.data.DataLoader(dataset=test_set,     batch_size=bsize, shuffle=False)
     
     # Set your preferred loss function here
-    error = torch.nn.CrossEntropyLoss(weight=class_weights).to(device)
+    error = torch.nn.CrossEntropyLoss().to(device)
 
     # Set your preferred optimizer
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
