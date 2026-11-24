@@ -103,7 +103,18 @@ als dritte Stufe eine gemischte Konfiguration W2A4 gewählt. Verlauf: [results/c
 |---|---|---|---|---|
 | Float32 (MLP) | 82,87 % | 65.667.072 | 2.052.096 | 0,0045 s |
 | CNN W8A8 | 82,76 % | 20.334.592 | 1.978.496 | 0,0129 s |
-| CNN W4A4 | 78,82 % | 5.083.648 | 989.248 | nicht gemessen |
-| CNN W2A4 | 72,57 % | 2.541.824 | 494.624 | nicht gemessen |
+| CNN W4A4 | 78,82 % | 5.083.648 | 989.248 | 0,0127 s |
+| CNN W2A4 | 72,57 % | 2.541.824 | 494.624 | 0,0131 s |
 
-TODO: Balkendiagramm.
+![Vergleich](results/vergleich.png)
+
+**Auswertung**
+- Weniger Bits senken die Kosten stark (BOPS: 20,3 Mio. → 5,1 Mio. → 2,5 Mio.; Weight Bits halbieren
+  sich je Stufe), kosten aber Accuracy: W8A8 → W4A4 −4,0 Punkte, W4A4 → W2A4 −6,3 Punkte.
+- Das Float32-MLP und das CNN W8A8 sind gleich genau (82,87 % / 82,76 %). Das CNN hat aber nur
+  ein Drittel der BOPS, weil es mit 8 statt 32 Bit rechnet. Ein CNN-Vorteil in der Accuracy
+  zeigt sich bei dieser kleinen Architektur nicht.
+- Die Latenz sinkt durch Quantisierung **nicht** (alle CNNs ca. 0,013 s). Die Tests laufen mit ONNX auf der CPU,
+  die keine 2/4/8-Bit-Rechnung beschleunigt. Der Vorteil der Quantisierung (BOPS, Speicher)
+  würde erst auf einem FPGA mit angepasster Hardware sichtbar. Das MLP ist schneller (0,0045 s),
+  weil es nur 64.128 statt 317.728 MACs hat.
