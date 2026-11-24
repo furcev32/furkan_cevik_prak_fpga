@@ -13,6 +13,7 @@ class KWS(Module):
     def __init__(self):
         super(KWS, self).__init__()
         # TODO: Your model definition here:
+        self.bn0 = torch.nn.BatchNorm1d(490)
         self.in_quant = qnn.QuantIdentity(bit_width=8, return_quant_tensor=True)
         self.fc0 = qnn.QuantLinear(490,128, weight_bit_width= 8, bias=True)
         self.relu0 = qnn.QuantReLU(bit_width=8, return_quant_tensor=True)
@@ -23,9 +24,7 @@ class KWS(Module):
 
         # This is how you flatten the input for linear layers
         x = x.view(x.shape[0], -1)
-        # ToTensor() transformation made inputs fall in the range [0,1]
-        # The following line makes this [-1,1]
-        x = 2.0 * x - torch.tensor([1.0], device=x.device)
+        x = self.bn0(x)
         # Quantize the input
         x = self.in_quant(x)
         # Actual inference
