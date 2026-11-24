@@ -133,7 +133,7 @@ if __name__ == "__main__":
                 train_total += labels.size(0)
             
             # TODO: Set the learning rate (you can use a scheduler instead)
-            if epoch % 40 == 0:
+            if (epoch + 1) % 5 == 0:
                 optimizer.param_groups[0]['lr'] *= 0.5
 
             train_acc_list.append(train_correct * 100 / train_total)
