@@ -11,14 +11,14 @@ import brevitas.quant as bq
 import matplotlib.pyplot as plt
 
 class KWS(Module):
-    def __init__(self):
+    def __init__(self, w_bits=8, a_bits=8):
         super(KWS, self).__init__()
         # TODO: Your model definition here:
         self.bn0 = torch.nn.BatchNorm1d(490)
-        self.in_quant = qnn.QuantIdentity(bit_width=8, return_quant_tensor=True)
-        self.fc0 = qnn.QuantLinear(490,128, weight_bit_width= 8, bias=True)
-        self.relu0 = qnn.QuantReLU(bit_width=8, return_quant_tensor=True)
-        self.fc1 = qnn.QuantLinear(128, 11, weight_bit_width=8, bias=True)
+        self.in_quant = qnn.QuantIdentity(bit_width=a_bits, return_quant_tensor=True)
+        self.fc0 = qnn.QuantLinear(490,128, weight_bit_width= w_bits, bias=True)
+        self.relu0 = qnn.QuantReLU(bit_width=a_bits, return_quant_tensor=True)
+        self.fc1 = qnn.QuantLinear(128, 11, weight_bit_width=w_bits, bias=True)
     
     def forward(self,x):
         #TODO: Your forward pass here
