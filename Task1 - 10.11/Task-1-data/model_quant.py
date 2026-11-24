@@ -42,6 +42,9 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=str, nargs='?',default=5, help="Random seed")
     parser.add_argument("--lr", type=float, nargs="?", default=0.02, help="Learning rate")
     parser.add_argument("--bsize", type=int, nargs='?', default=1000, help="Batchsize")
+    parser.add_argument("--wbits", type=int, default=8, help="Weight bit width")
+    parser.add_argument("--abits", type=int, default=8, help="Activation bit width")
+
 
     args = parser.parse_args()
     bsize = args.bsize
@@ -65,7 +68,7 @@ if __name__ == "__main__":
     
     device = torch.device("cuda:"+str(args.gpu) if torch.cuda.is_available() else "cpu")
     print(device)
-    model = KWS().to(device)
+    model = KWS(args.wbits, args.abits).to(device)
 
 
     #Load and split training data
