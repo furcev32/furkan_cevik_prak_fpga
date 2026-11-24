@@ -14,21 +14,25 @@ class KWS(Module):
     def __init__(self, w_bits=8, a_bits=8):
         super(KWS, self).__init__()
         # TODO: Your model definition here:
-        self.bn0 = torch.nn.BatchNorm1d(490)
+        self.bn0 = torch.nn.BatchNorm2d(1)
         self.in_quant = qnn.QuantIdentity(bit_width=a_bits, return_quant_tensor=True)
-        self.fc0 = qnn.QuantLinear(490,128, weight_bit_width= w_bits, bias=True)
+        self.conv0 = qnn.QuantConv2d(1, 16, 3, padding=1, weight_bit_width=w_bits, bias=True)
+        self.relu_c = qnn.QuantReLU(bit_width=a_bits, return_quant_tensor=True)
+        self.pool0 = torch.nn.MaxPool2d(2)
+        self.fc0 = qnn.QuantLinear(1920, 128, weight_bit_width=w_bits, bias=True)
         self.relu0 = qnn.QuantReLU(bit_width=a_bits, return_quant_tensor=True)
         self.fc1 = qnn.QuantLinear(128, 11, weight_bit_width=w_bits, bias=True)
-    
+
     def forward(self,x):
         #TODO: Your forward pass here
 
-        # This is how you flatten the input for linear layers
-        x = x.view(x.shape[0], -1)
+
+        x = x.view(x.shape[0], 1, 10, 49)
         x = self.bn0(x)
-        # Quantize the input
         x = self.in_quant(x)
-        # Actual inference
+        x = self.relu_c(self.conv0(x))
+        x = self.pool0(x)
+        x = x.reshape(x.shape[0], -1)
         x = self.relu0(self.fc0(x))
         x = self.fc1(x)
         return x
