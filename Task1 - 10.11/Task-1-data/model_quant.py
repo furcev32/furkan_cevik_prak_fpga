@@ -14,7 +14,9 @@ class KWS(Module):
         super(KWS, self).__init__()
         # TODO: Your model definition here:
         self.in_quant = qnn.QuantIdentity(bit_width=8, return_quant_tensor=True)
-        self.fc0 = qnn.QuantLinear(490,11, weight_quant=bq.SignedBinaryWeightPerTensorConst, bias=False)
+        self.fc0 = qnn.QuantLinear(490,128, weight_bit_width= 8, bias=True)
+        self.relu0 = qnn.QuantReLU(bit_width=8, return_quant_tensor=True)
+        self.fc1 = qnn.QuantLinear(128, 11, weight_bit_width=8, bias=True)
     
     def forward(self,x):
         #TODO: Your forward pass here
@@ -27,7 +29,8 @@ class KWS(Module):
         # Quantize the input
         x = self.in_quant(x)
         # Actual inference
-        x = self.fc0(x)
+        x = self.relu0(self.fc0(x))
+        x = self.fc1(x)
         return x
 
 if __name__ == "__main__":
