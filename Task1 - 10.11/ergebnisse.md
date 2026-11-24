@@ -5,69 +5,105 @@ Split: 80 % Training / 20 % Validierung (seed 5), Test nur für die Endbewertung
 
 **PC:** Intel Core i5-10500 @ 3,1 GHz, 12 Threads, 15 GB RAM, nur CPU
 
+**Gemeinsame Trainingseinstellungen (alle Modelle):** Adam, lr 0.001 (alle 5 Epochen halbiert),
+Batchgröße 128, 20 Epochen, `CrossEntropyLoss` ohne Klassengewichte. Gespeichert wird das Modell
+mit der besten Validierungs-Accuracy.
+
 ---
 
 ## 1.2 Standard Training (Float32)
 
 **Architektur:** BatchNorm1d(490) → Linear(490,128) → ReLU → Linear(128,11)
-**Training:** Adam, lr 0.001, Batchgröße 128, 20 Epochen, CrossEntropyLoss mit Klassengewichten
-**Befehl:** `python model_float32.py float32_base --train --epochs 20 --lr 0.001 --bsize 128`
+**Befehl:** `python model_float32.py float32_nw --train --epochs 20 --lr 0.001 --bsize 128`
 
 **Training (Punkt 4)**
 
 | Model size | Time | Accuracy (Validierung) |
 |---|---|---|
-| 262 KB (268.504 Bytes, `.pt`) | 58,5 s | 73,8 % (bestes Modell, Epoche 16) |
+| 262 KB (268.534 Bytes, `.pt`) | 1:19 min | 85,6 % (bestes Modell, Epoche 16) |
 
 **Test und Kosten (Punkt 5)**
 
 | Accuracy (Test) | Total BOPS | Total Weight Bits |
 |---|---|---|
-| 73,03 % | 65.667.072 | 2.052.096 |
+| 82,87 % | 65.667.072 | 2.052.096 |
 
 **Latenz (Punkt 6), 10.083 Testsamples**
 
 | Avg. Time | Min. Time | Max. Time |
 |---|---|---|
-| 0,0035 s | 0,0034 s | 0,0141 s |
+| 0,0045 s | 0,0039 s | 0,0163 s |
 
-**Verlauf Train/Validation-Accuracy (Punkt 2):** [results/float32_acc.png](results/float32_acc.png)
+**Verlauf Train/Validation-Accuracy (Punkt 2):**
 
-![Accuracy Float32](results/float32_acc.png)
-
-Beobachtung: Ab etwa Epoche 8 öffnet sich eine Lücke zwischen Train- und Validation-Accuracy
-(Overfitting). Die Validierungs-Accuracy erreicht ihr Maximum in Epoche 16, das Modell
-mit dem besten Wert wird gespeichert.
-
-**Hinweise zu den Änderungen am Template**
-- Ohne Normalisierung der Eingabe lernte das Netz kaum (ca. 6 % Accuracy): Die Werte haben
-  einen hohen Grundwert (Mittel 119) bei geringer Streuung (Std 26). `BatchNorm1d(490)` als
-  erste Schicht behebt das.
-- `test.py`: Eingabe wird durch 255 geteilt, passend zum `ToTensor()` beim Training.
-  Vorher lag die Test-Accuracy dort bei 4 %.
+![Accuracy Float32](results/float32_nw_acc.png)
 
 ---
 
 ## 1.3 QAT (Brevitas)
 
-TODO: 3 Quantisierungsstufen trainieren (bestes Modell mindestens 80 % Accuracy).
+**Architektur (alle Quant-Modelle):** BatchNorm2d(1) → QuantIdentity → QuantConv2d(1,16,3,padding=1)
+→ QuantReLU → MaxPool2d(2) → QuantLinear(1920,128) → QuantReLU → QuantLinear(128,11).
+Die Eingabe (1×490) wird zu 1×10×49 umgeformt. Gewichte und Aktivierungen haben die Bitbreiten
+W (Gewichte) und A (Aktivierungen).
+
+**Befehl (Beispiel W8A8):** `python model_quant.py cnn_w8a8_nw --train --epochs 20 --lr 0.001 --bsize 128 --wbits 8 --abits 8`
 
 | # | Konfiguration | Model size | Time | Validation Accuracy |
 |---|---|---|---|---|
-| 1 | TODO | | | |
-| 2 | TODO | | | |
-| 3 | TODO | | | |
+| 1 | W8A8 | 1.016.969 Bytes (`.pt`), 1.978.496 Weight Bits | 10:51 min | 85,1 % (Epoche 17) |
+| 2 | W4A4 | 1.016.969 Bytes (`.pt`), 989.248 Weight Bits | 9:47 min | 80,8 % (Epoche 14) |
+| 3 | W2A4 | 1.016.969 Bytes (`.pt`), 494.624 Weight Bits | 9:47 min | 73,8 % (Epoche 19) |
+
+Die `.pt`-Datei ist bei allen drei Modellen gleich groß, weil Brevitas die Gewichte als Float
+speichert. Der echte Speicherbedarf ergibt sich aus *Total Weight Bits*.
 
 | # | Accuracy (Test) | Total BOPS | Total Weight Bits |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
+| 1 (W8A8) | 82,76 % | 20.334.592 | 1.978.496 |
+| 2 (W4A4) | 78,82 % | 5.083.648 | 989.248 |
+| 3 (W2A4) | 72,57 % | 2.541.824 | 494.624 |
 
-Latenz des besten Modells: Avg. TODO, Min. TODO, Max. TODO
+**Latenz des besten Modells (W8A8), 10.083 Testsamples**
+
+| Avg. Time | Min. Time | Max. Time |
+|---|---|---|
+| 0,0129 s | 0,0116 s | 0,2813 s |
+
+Das beste Quant-Modell (W8A8) erreicht 82,76 % Test-Accuracy und erfüllt damit die geforderten 80 %.
+
+**Verläufe Train/Validation-Accuracy:**
+
+![W8A8](results/cnn_w8a8_nw_acc.png)
+![W4A4](results/cnn_w4a4_nw_acc.png)
+![W2A4](results/cnn_w2a4_nw_acc.png)
+
+**Zusatz: W2A2.** Mit 2 Bit für Gewichte *und* Aktivierungen lernte das Netz nicht
+(Validierung 65,4 %, entspricht fast dem Anteil der Klasse „unknown“ von 63,5 %). Deshalb wurde
+als dritte Stufe eine gemischte Konfiguration W2A4 gewählt. Verlauf: [results/cnn_w2a2_nw_acc.png](results/cnn_w2a2_nw_acc.png).
+
+**Hinweise zu den Änderungen am Template**
+- Ohne Normalisierung der Eingabe lernte das Netz kaum (ca. 6 % Accuracy): Die Werte haben
+  einen hohen Grundwert (Mittel 119) bei geringer Streuung (Std 26). `BatchNorm` als
+  erste Schicht behebt das (in beiden Skripten).
+- `test.py`: Eingabe wird durch 255 geteilt, passend zum `ToTensor()` beim Training.
+  Vorher lag die Test-Accuracy dort bei 4 %.
+- `QuantMaxPool2d` gibt es in Brevitas 0.12.1 nicht, stattdessen wird `torch.nn.MaxPool2d` benutzt.
+- Klassengewichte im Loss entfernt: Mit den Gewichten sprang die Validierungs-Accuracy zwischen
+  60 und 68 %, ohne sie stieg sie stabil auf 85 %. Die Gewichte belohnen seltene Klassen stärker,
+  die Accuracy zählt aber alle Samples gleich (63 % davon „unknown“).
+- Lernraten-Schedule: Die Vorlage (`epoch % 40 == 0`) griff bei 20 Epochen nie, deshalb wird die
+  Lernrate jetzt alle 5 Epochen halbiert.
 
 ---
 
 ## 1.4 Vergleich
 
-TODO: Balkendiagramm Float32 gegen 3 Quant-Modelle (Accuracy, BOPS, Latenz).
+| Modell | Test-Accuracy | Total BOPS | Total Weight Bits | Latenz (Avg.) |
+|---|---|---|---|---|
+| Float32 (MLP) | 82,87 % | 65.667.072 | 2.052.096 | 0,0045 s |
+| CNN W8A8 | 82,76 % | 20.334.592 | 1.978.496 | 0,0129 s |
+| CNN W4A4 | 78,82 % | 5.083.648 | 989.248 | nicht gemessen |
+| CNN W2A4 | 72,57 % | 2.541.824 | 494.624 | nicht gemessen |
+
+TODO: Balkendiagramm.
