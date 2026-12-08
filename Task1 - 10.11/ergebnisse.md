@@ -111,9 +111,7 @@ als dritte Stufe eine gemischte Konfiguration W2A4 gewählt. Verlauf: [results/c
 **Auswertung**
 - Weniger Bits senken die Kosten stark (BOPS: 20,3 Mio. → 5,1 Mio. → 2,5 Mio.; Weight Bits halbieren
   sich je Stufe), kosten aber Accuracy: W8A8 → W4A4 −4,0 Punkte, W4A4 → W2A4 −6,3 Punkte.
-- Das Float32-MLP und das CNN W8A8 sind gleich genau (82,87 % / 82,76 %). Das CNN hat aber nur
-  ein Drittel der BOPS, weil es mit 8 statt 32 Bit rechnet. Ein CNN-Vorteil in der Accuracy
-  zeigt sich bei dieser kleinen Architektur nicht.
+- Das Float32-MLP und das CNN W8A8 sind praktisch gleich genau (82,87 % / 82,76 %, Unterschied 11 von 10.083 Testsamples). Das CNN braucht etwa 5-mal so viele MACs (317.728 statt 64.128). Jede MAC kostet bei 8x8 Bit aber nur 64 statt 32x32 = 1.024 Bitoperationen. Zusammen ergibt das etwa ein Drittel der BOPS. Beim Gewichtsspeicher sind beide fast gleich (1,98 vs. 2,05 Mio. Bit), weil das CNN rund 4-mal so viele Gewichte hat. Da sich Architektur und Quantisierung gleichzeitig unterscheiden, zeigt dieser Vergleich nicht den Einfluss der Quantisierung allein.
 - Die Latenz sinkt durch Quantisierung **nicht** (alle CNNs ca. 0,013 s). `test.py` führt das Modell mit qonnx Knoten für Knoten auf der CPU aus. Die Quant-Knoten werden dabei in Float32 simuliert, eine echte 2/4/8-Bit-Rechnung findet nicht statt. Die Zeit hängt vor allem von der Anzahl der Knoten ab (je Knoten ca. 0,5-0,7 ms Verwaltungsaufwand), kaum von der Rechenmenge: Das CNN hat 16 Knoten, das MLP nur 6. Deshalb ist 
 das MLP schneller (0,0045 s). Der Vorteil der Quantisierung (BOPS, Speicher) würde erst auf einem FPGA mit angepasster Hardware sichtbar.
  
