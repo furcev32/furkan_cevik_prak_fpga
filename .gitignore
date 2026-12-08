@@ -6,4 +6,15 @@ __pycache__/
 *.onnx
 *.sec
 .venv/
-Task1*/Task-1-data/models/
+Task1*/Task-1-data/models/*
+# Final Task 1 models (needed to reproduce the results without retraining)
+!Task1*/Task-1-data/models/float32_nw.pt
+!Task1*/Task-1-data/models/float32_nw.onnx
+!Task1*/Task-1-data/models/cnn_w8a8_nw.pt
+!Task1*/Task-1-data/models/cnn_w8a8_nw.onnx
+!Task1*/Task-1-data/models/cnn_w4a4_nw.pt
+!Task1*/Task-1-data/models/cnn_w4a4_nw.onnx
+!Task1*/Task-1-data/models/cnn_w2a4_nw.pt
+!Task1*/Task-1-data/models/cnn_w2a4_nw.onnx
+!Task1*/Task-1-data/models/cnn_w2a2_nw.pt
+!Task1*/Task-1-data/models/cnn_w2a2_nw.onnx
