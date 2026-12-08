@@ -1,5 +1,5 @@
-# Creates results/vergleich.png (task 1.4) from the values in ergebnisse.md.
-# Run from the folder "Task1 - 10.11":  python results/plot_vergleich.py
+# Creates results/comparison.png (task 1.4) from the values in results.md.
+# Run from the folder "Task1 - 10.11":  python results/plot_comparison.py
 import os
 import matplotlib.pyplot as plt
 
@@ -37,4 +37,4 @@ for ax in axes:
     ax.spines[["top", "right"]].set_visible(False)
 
 fig.tight_layout()
-fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "vergleich.png"), dpi=100)
+fig.savefig(os.path.join(os.path.dirname(os.path.abspath(__file__)), "comparison.png"), dpi=100)

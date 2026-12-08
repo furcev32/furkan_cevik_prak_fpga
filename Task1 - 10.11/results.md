@@ -107,9 +107,9 @@ The input quantization (`QuantIdentity`) also uses A bits. For W2A2 the input is
 | CNN W4A4 | 78.82 % | 5,083,648 | 989,248 | 0.0127 s |
 | CNN W2A4 | 72.57 % | 2,541,824 | 494,624 | 0.0131 s |
 
-![Comparison](results/vergleich.png)
+![Comparison](results/comparison.png)
 
-Generated with `python results/plot_vergleich.py` (values from the table above).
+Generated with `python results/plot_comparison.py` (values from the table above).
 
 **Evaluation**
 - Fewer bits reduce the cost strongly (BOPS: 20.3 M → 5.1 M → 2.5 M; weight bits are halved
