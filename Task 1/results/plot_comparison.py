@@ -1,5 +1,5 @@
 # Creates results/comparison.png (task 1.4) from the values in results.md.
-# Run from the folder "Task1 - 10.11":  python results/plot_comparison.py
+# Run from the folder "Task 1":  python results/plot_comparison.py
 import os
 import matplotlib.pyplot as plt
 
