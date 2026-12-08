@@ -82,6 +82,9 @@ Das beste Quant-Modell (W8A8) erreicht 82,76 % Test-Accuracy und erfüllt damit 
 (Validierung 65,4 %, entspricht fast dem Anteil der Klasse „unknown“ von 63,5 %). Deshalb wurde
 als dritte Stufe eine gemischte Konfiguration W2A4 gewählt. Verlauf: [results/cnn_w2a2_nw_acc.png](results/cnn_w2a2_nw_acc.png).
 
+**Einfluss von Gewichten und Aktivierungen.** Von W4A4 zu W2A4 werden nur die Gewichte verringert (-6,3 Punkte Test-Accuracy). 2-Bit-Gewichte haben bei Brevitas nur die Werte -1, 0, +1. Den Einfluss der Aktivierungen allein haben wir nicht gemessen (dafür wäre z.B. W8A4 nötig).
+Die Eingangs-Quantisierung (`QuantIdentity`) nutzt ebenfalls A Bit. Bei W2A2 wird die Eingabe also mit nur 2 Bit dargestellt; das erklärt das Scheitern von W2A2 vermutlich mit.
+
 **Hinweise zu den Änderungen am Template**
 - Ohne Normalisierung der Eingabe lernte das Netz kaum (ca. 6 % Accuracy): Die Werte haben
   einen hohen Grundwert (Mittel 119) bei geringer Streuung (Std 26). `BatchNorm` als
@@ -89,6 +92,7 @@ als dritte Stufe eine gemischte Konfiguration W2A4 gewählt. Verlauf: [results/c
 - `test.py`: Eingabe wird durch 255 geteilt, passend zum `ToTensor()` beim Training.
   Vorher lag die Test-Accuracy dort bei 4 %.
 - `QuantMaxPool2d` gibt es in Brevitas 0.12.1 nicht, stattdessen wird `torch.nn.MaxPool2d` benutzt.
+- Eingangs-Quantisierung: Die Vorlage quantisiert die Eingabe fest mit 8 Bit, jetzt mit A Bit (gleiche Bitbreite wie die Aktivierungen).
 - Klassengewichte im Loss entfernt: Mit den Gewichten sprang die Validierungs-Accuracy zwischen
   60 und 68 %, ohne sie stieg sie stabil auf 85 %. Die Gewichte belohnen seltene Klassen stärker,
   die Accuracy zählt aber alle Samples gleich (63 % davon „unknown“).
