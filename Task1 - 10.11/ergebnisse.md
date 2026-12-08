@@ -109,6 +109,8 @@ Die Eingangs-Quantisierung (`QuantIdentity`) nutzt ebenfalls A Bit. Bei W2A2 wir
 
 ![Vergleich](results/vergleich.png)
 
+Erzeugt mit `python results/plot_vergleich.py` (Werte aus der Tabelle oben).
+
 **Auswertung**
 - Weniger Bits senken die Kosten stark (BOPS: 20,3 Mio. → 5,1 Mio. → 2,5 Mio.; Weight Bits halbieren
   sich je Stufe), kosten aber Accuracy: W8A8 → W4A4 −4,0 Punkte, W4A4 → W2A4 −6,3 Punkte.
