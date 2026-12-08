@@ -7,7 +7,7 @@ Split: 80 % Training / 20 % Validierung (seed 5), Test nur für die Endbewertung
 
 **Gemeinsame Trainingseinstellungen (alle Modelle):** Adam, lr 0.001 (alle 5 Epochen halbiert),
 Batchgröße 128, 20 Epochen, `CrossEntropyLoss` ohne Klassengewichte. Gespeichert wird das Modell
-mit der besten Validierungs-Accuracy.
+mit der besten Validierungs-Accuracy. Epochen werden ab 0 gezählt (0-19), wie in den Plots.
 
 ---
 
