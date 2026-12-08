@@ -1,5 +1,5 @@
-# Erzeugt results/vergleich.png (Aufgabe 1.4) aus den Werten in ergebnisse.md.
-# Aufruf aus dem Ordner "Task1 - 10.11":  python results/plot_vergleich.py
+# Creates results/vergleich.png (task 1.4) from the values in ergebnisse.md.
+# Run from the folder "Task1 - 10.11":  python results/plot_vergleich.py
 import os
 import matplotlib.pyplot as plt
 
@@ -12,20 +12,20 @@ colors = ["#888888", "#2b6cb0", "#2b6cb0", "#2b6cb0"]
 
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.5))
 
-# Test-Accuracy: Achse ab 0, Werte weiss in den Balken (sonst verdeckt die 80-%-Linie sie)
+# Test accuracy: axis starts at 0, values in white inside the bars (otherwise the 80 % line hides them)
 bars = axes[0].bar(models, test_acc, color=colors)
 axes[0].bar_label(bars, labels=["{:.2f}".format(v) for v in test_acc],
                   label_type="center", color="white", fontweight="bold")
 axes[0].axhline(80, color="red", linestyle="--", linewidth=1)
 axes[0].text(3.4, 81, "80 %", color="red", ha="right", va="bottom", fontsize=9)
-axes[0].set_title("Test-Accuracy")
+axes[0].set_title("Test accuracy")
 axes[0].set_ylabel("%")
 axes[0].set_ylim(0, max(test_acc) * 1.12)
 
-# BOPS und Latenz: Werte ueber den Balken
+# BOPS and latency: values above the bars
 for ax, title, unit, values, fmt in [
-    (axes[1], "Total BOPS", "Mio.", [b / 1e6 for b in bops], "{:.1f}"),
-    (axes[2], "Latenz (Mittel)", "ms", [l * 1000 for l in latency], "{:.1f}"),
+    (axes[1], "Total BOPS", "million", [b / 1e6 for b in bops], "{:.1f}"),
+    (axes[2], "Latency (avg.)", "ms", [l * 1000 for l in latency], "{:.1f}"),
 ]:
     bars = ax.bar(models, values, color=colors)
     ax.bar_label(bars, labels=[fmt.format(v) for v in values])
