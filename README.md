@@ -2,6 +2,7 @@
 
 | Task | Topic | Status |
 |---|---|---|
+| [Task 0](Task%200/) | Warm-up with the provided example models and `test.py` | done |
 | [Task 1](Task%201/) | Quantized Neural Networks with Brevitas | done – see [results](Task%201/results.md) and [how to reproduce](Task%201/README.md) |
 | [Task 2](Task%202/) | – | not started |
 | [Task 3](Task%203/) | – | not started |

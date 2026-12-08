@@ -18,3 +18,7 @@ Task 1/Task-1-data/models/*
 !Task 1/Task-1-data/models/cnn_w2a4_nw.onnx
 !Task 1/Task-1-data/models/cnn_w2a2_nw.pt
 !Task 1/Task-1-data/models/cnn_w2a2_nw.onnx
+
+# Datasets
+Task 0/Task-0-data/data/
+Task 1/Task-1-data/data/
