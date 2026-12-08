@@ -93,9 +93,7 @@ Die Eingangs-Quantisierung (`QuantIdentity`) nutzt ebenfalls A Bit. Bei W2A2 wir
   Vorher lag die Test-Accuracy dort bei 4 %.
 - `QuantMaxPool2d` gibt es in Brevitas 0.12.1 nicht, stattdessen wird `torch.nn.MaxPool2d` benutzt.
 - Eingangs-Quantisierung: Die Vorlage quantisiert die Eingabe fest mit 8 Bit, jetzt mit A Bit (gleiche Bitbreite wie die Aktivierungen).
-- Klassengewichte im Loss entfernt: Mit den Gewichten sprang die Validierungs-Accuracy zwischen
-  60 und 68 %, ohne sie stieg sie stabil auf 85 %. Die Gewichte belohnen seltene Klassen stärker,
-  die Accuracy zählt aber alle Samples gleich (63 % davon „unknown“).
+- Klassengewichte im Loss entfernt: Mit den Gewichten ('balanced') lag die Validierungs-Accuracy bei 60-68 % und schwankte stark, ohne sie stieg sie stabil auf 85 %. Vermutete Ursache: Die Gewichte optimieren auf seltene Klassen, die Accuracy zählt aber alle Samples gleich (63 % davon „unknown“). Den Effekt haben wir nicht getrennt von der Lernraten-Änderung gemessen. Nachteil: Die Balanced Accuracy (Mittel der Recalls je Klasse) liegt auf dem Test-Set nur bei 67,6 % (Float32) bzw. 65,0 % (W8A8).
 - Lernraten-Schedule: Die Vorlage (`epoch % 40 == 0`) griff bei 20 Epochen nie, deshalb wird die
   Lernrate jetzt alle 5 Epochen halbiert.
 
