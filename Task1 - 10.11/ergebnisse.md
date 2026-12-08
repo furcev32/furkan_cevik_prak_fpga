@@ -51,12 +51,12 @@ W (Gewichte) und A (Aktivierungen).
 
 | # | Konfiguration | Model size | Time | Validation Accuracy |
 |---|---|---|---|---|
-| 1 | W8A8 | 1.016.969 Bytes (`.pt`), 1.978.496 Weight Bits | 10:51 min | 85,1 % (Epoche 17) |
-| 2 | W4A4 | 1.016.969 Bytes (`.pt`), 989.248 Weight Bits | 9:47 min | 80,8 % (Epoche 14) |
-| 3 | W2A4 | 1.016.969 Bytes (`.pt`), 494.624 Weight Bits | 9:47 min | 73,8 % (Epoche 19) |
+| 1 | W8A8 | 241,5 KiB Gewichte (1.978.496 Bit); `.pt`: 1.016.969 Bytes | 10:51 min | 85,1 % (Epoche 17) |
+| 2 | W4A4 | 120,8 KiB Gewichte (989.248 Bit); `.pt`: 1.016.969 Bytes | 9:47 min | 80,8 % (Epoche 14) |
+| 3 | W2A4 | 60,4 KiB Gewichte (494.624 Bit); `.pt`: 1.016.969 Bytes | 9:47 min | 73,8 % (Epoche 19) |
 
 Die `.pt`-Datei ist bei allen drei Modellen gleich groß, weil Brevitas die Gewichte als Float
-speichert. Der echte Speicherbedarf ergibt sich aus *Total Weight Bits*.
+speichert. Der echte Speicherbedarf ergibt sich aus *Total Weight Bits* (÷ 8 ÷ 1024 = KiB). Dazu kommen Biases und BatchNorm in Float (< 1 KiB), die qonnx nicht mitzählt.
 
 | # | Accuracy (Test) | Total BOPS | Total Weight Bits |
 |---|---|---|---|
