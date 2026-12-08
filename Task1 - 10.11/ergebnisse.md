@@ -78,8 +78,7 @@ Das beste Quant-Modell (W8A8) erreicht 82,76 % Test-Accuracy und erfüllt damit 
 ![W4A4](results/cnn_w4a4_nw_acc.png)
 ![W2A4](results/cnn_w2a4_nw_acc.png)
 
-**Zusatz: W2A2.** Mit 2 Bit für Gewichte *und* Aktivierungen lernte das Netz nicht
-(Validierung 65,4 %, entspricht fast dem Anteil der Klasse „unknown“ von 63,5 %). Deshalb wurde
+**Zusatz: W2A2.** Mit 2 Bit für Gewichte *und* Aktivierungen lernte das Netz kaum (Validierung 65,4 %, Test 64,2 %). Ein Modell, das immer „unknown“ sagt, käme auf 63,2 % (Val) bzw. 62,6 % (Test); W2A2 sagt in 93,6 % der Testfälle „unknown“. Deshalb wurde
 als dritte Stufe eine gemischte Konfiguration W2A4 gewählt. Verlauf: [results/cnn_w2a2_nw_acc.png](results/cnn_w2a2_nw_acc.png).
 
 **Einfluss von Gewichten und Aktivierungen.** Von W4A4 zu W2A4 werden nur die Gewichte verringert (-6,3 Punkte Test-Accuracy). 2-Bit-Gewichte haben bei Brevitas nur die Werte -1, 0, +1. Den Einfluss der Aktivierungen allein haben wir nicht gemessen (dafür wäre z.B. W8A4 nötig).
